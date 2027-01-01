@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+import 'preview/download_png.dart';
 import 'preview/preview_registry.dart';
 
 /// preview entrypoint. Run with:
@@ -28,10 +32,36 @@ class PreviewApp extends StatefulWidget {
 }
 
 class _PreviewAppState extends State<PreviewApp> {
-  int _screen = 0;
+  // The VS Code extension deep-links a screen with ?screen=<name>.
+  int _screen = () {
+    final wanted = Uri.base.queryParameters['screen'];
+    final i = previewRegistry.indexWhere((e) => e.name == wanted);
+    return i < 0 ? 0 : i;
+  }();
   int _device = 0;
   bool _dark = false;
   double _textScale = 1.0;
+  bool _allDevices = false;
+  final _shotKey = GlobalKey();
+
+  Future<void> _screenshot() async {
+    final boundary =
+        _shotKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) return;
+    final image = await boundary.toImage(pixelRatio: 2);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null || !mounted) return;
+    final name = previewRegistry[_screen].name
+        .replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-')
+        .toLowerCase();
+    final ok = downloadPng(data.buffer.asUint8List(), 'peek-$name.png');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok
+          ? 'Screenshot downloaded: peek-$name.png'
+          : 'Screenshot captured (download works in the web preview).'),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,9 +117,21 @@ class _PreviewAppState extends State<PreviewApp> {
                     divisions: 12,
                     onChanged: (v) => setState(() => _textScale = v),
                   ),
+                  SwitchListTile(
+                    value: _allDevices,
+                    onChanged: (v) => setState(() => _allDevices = v),
+                    title: const Text('All devices'),
+                  ),
+                  FilledButton.icon(
+                    onPressed: _screenshot,
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: const Text('Screenshot PNG'),
+                  ),
+                  const SizedBox(height: 12),
                   const Text(
                     'Preview only. Native plugins need mocks; '
-                    'final test on a real phone.',
+                    'final test on a real phone. Overflow shows as '
+                    'yellow/black stripes in debug preview.',
                   ),
                 ],
               ),
@@ -98,14 +140,40 @@ class _PreviewAppState extends State<PreviewApp> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: _PhoneFrame(
-                    size: device.size,
-                    dark: _dark,
-                    textScale: _textScale,
-                    child: Builder(builder: previewRegistry[_screen].builder),
-                  ),
-                ),
+                child: _allDevices
+                    ? Wrap(
+                        spacing: 24,
+                        runSpacing: 24,
+                        children: [
+                          for (final d in devices)
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(d.name),
+                                const SizedBox(height: 8),
+                                _PhoneFrame(
+                                  size: d.size,
+                                  dark: _dark,
+                                  textScale: _textScale,
+                                  child: Builder(
+                                      builder: previewRegistry[_screen].builder),
+                                ),
+                              ],
+                            ),
+                        ],
+                      )
+                    : Center(
+                        child: RepaintBoundary(
+                          key: _shotKey,
+                          child: _PhoneFrame(
+                            size: device.size,
+                            dark: _dark,
+                            textScale: _textScale,
+                            child: Builder(
+                                builder: previewRegistry[_screen].builder),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ],
