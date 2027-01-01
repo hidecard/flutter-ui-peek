@@ -3,6 +3,8 @@
 Preview Flutter screens in a phone frame inside VS Code, **without an
 emulator**.
 
+Install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ArkarYan.flutter-ui-peek)
+
 ## Use
 
 1. In your Flutter app, copy `lib/main_preview.dart` and
