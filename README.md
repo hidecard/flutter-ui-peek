@@ -14,6 +14,11 @@ cable for every layout tweak.
 
 [မြန်မာလို ဖတ်ရန်](README_MM.md)
 
+![Flutter UI Peek previewing the real Mm Cut app](docs/images/preview-mm-cut.png)
+
+*Real app, not a mockup: Mm Cut's Home screen in the phone frame,
+screen register on the left.*
+
 ## Quick start (this repo)
 
 ```sh
