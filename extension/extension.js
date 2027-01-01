@@ -178,10 +178,31 @@ async function open() {
 }
 
 /** Write preview files that do not exist yet. Never overwrites. */
+function detectAppClass(root) {
+  try {
+    const main = fs.readFileSync(path.join(root, 'lib', 'main.dart'), 'utf8');
+    const run = main.match(/runApp\(\s*(?:const\s+)?([A-Z][A-Za-z0-9_]*)\s*\(/);
+    if (run) return run[1];
+    const cls = main.match(/class\s+([A-Z][A-Za-z0-9_]*)\s+extends\s+StatelessWidget/);
+    return cls ? cls[1] : null;
+  } catch (_) { return null; }
+}
+
 function setupFiles(root) {
   const written = [];
   const skipped = [];
-  for (const [rel, content] of Object.entries(TEMPLATES)) {
+  const appClass = detectAppClass(root);
+  for (const [rel, raw] of Object.entries(TEMPLATES)) {
+    let content = raw;
+    if (rel === 'lib/preview/preview_registry.dart' && appClass) {
+      content = content
+        .replace("import 'package:flutter/material.dart';",
+          "import 'package:flutter/material.dart';\n\nimport '../main.dart';")
+        .replace("const previewRegistry = <PreviewEntry>[",
+          "const previewRegistry = <PreviewEntry>[\n  PreviewEntry('App (main.dart)', _app),")
+        .replace("// TODO: replace",
+          `Widget _app(BuildContext context) => const ${appClass}();\n\n// TODO: replace`);
+    }
     const dest = path.join(root, rel);
     if (fs.existsSync(dest)) { skipped.push(rel); continue; }
     fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -239,4 +260,4 @@ function activate(context) {
 
 function deactivate() { stop(); }
 
-module.exports = { activate, deactivate, readScreens, setupFiles };
+module.exports = { activate, deactivate, readScreens, setupFiles, detectAppClass };

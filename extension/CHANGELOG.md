@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2027-01-01
+
+- **Fit zoom by default**: the phone frame auto-scales to the panel
+  (no more cut-off frame); Zoom slider 30–120% + Fit button.
+- Hide/show controls button — preview only, nothing else on screen.
+- Setup now detects your app widget from `lib/main.dart`
+  (`runApp(const MyApp())`) and registers **App (main.dart)** first,
+  so Open Preview shows your real app immediately.
+
 ## 0.3.0 — 2027-01-01
 
 - Frame designs: punch-hole (Redmi/Pixel), Dynamic Island (iPhone),
