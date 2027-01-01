@@ -27,8 +27,10 @@ sits beside your code.
 
 ## Use it in your own app
 
-Copy two things into your project (your production `main.dart` stays
-untouched):
+Easiest: install the extension and run **Flutter UI Peek: Setup in
+This Project** — it generates the preview files (never overwrites
+existing ones) and opens the registry for you. Or copy them by hand
+(your production `main.dart` stays untouched):
 
 ```
 lib/
@@ -44,6 +46,8 @@ Register screens manually with sample data:
 const previewRegistry = <PreviewEntry>[
   PreviewEntry('Home (sample data)', _home),
   PreviewEntry('Home (empty)', _homeEmpty),
+  PreviewEntry('Home (loading)', _homeLoading),
+  PreviewEntry('Home (error)', _homeError),
   PreviewEntry('Settings', _settings),
 ];
 
@@ -73,8 +77,9 @@ and previewed screens must compile for Flutter Web — see Limitations.
 - **All-devices grid** — one screen in every device frame at once.
 - **Screenshot PNG** button — downloads the framed screen as PNG
   (web preview). Overflow shows as yellow/black stripes.
-- Sample Burmese screens included, so complex-script text is part of
-  the demo from day one.
+- **Sample-data states** — register empty / loading / error / success
+  as separate entries; the demo does this with Burmese screens, so
+  complex-script text is part of the demo from day one.
 
 ## Limitations, stated plainly
 
@@ -87,8 +92,8 @@ and previewed screens must compile for Flutter Web — see Limitations.
   took ~43s to connect; reloads after that recompiled in ~221ms.
 - **Web-server reload needs a page refresh** ("Page requires
   refresh"), unlike in-place emulator hot reload. State resets on
-  refresh. The planned VS Code extension refreshes its webview for
-  you; until then, refresh the browser tab.
+  refresh. The VS Code extension refreshes its webview for you and
+  shows elapsed time while the first start compiles.
 - **Final testing on a real phone** is still required before release.
 
 ## Proven on a real app
@@ -103,7 +108,8 @@ Editor and Diagnostics screens with an in-memory sample library.
 ## VS Code extension
 
 The extension lives in [`extension/`](extension/): run
-**Flutter UI Peek: Open Preview** and it starts the web server,
+**Flutter UI Peek: Setup in This Project** to generate the preview
+files, then **Flutter UI Peek: Open Preview** and it starts the web server,
 lists your registered screens, shows the phone frame beside your
 code, and refreshes the preview when you save a Dart file.
 Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ArkarYan.flutter-ui-peek)
