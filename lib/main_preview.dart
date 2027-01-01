@@ -128,10 +128,17 @@ class _PreviewAppState extends State<PreviewApp> {
                     label: const Text('Screenshot PNG'),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Preview only. Native plugins need mocks; '
-                    'final test on a real phone. Overflow shows as '
-                    'yellow/black stripes in debug preview.',
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text(
+                        'Overflow = yellow/black stripes on the edge '
+                        'that ran out of room (debug preview). Try '
+                        'Small phone + text scale 2.0x to hunt it.\n\n'
+                        'Preview only. Native plugins need mocks; '
+                        'final test on a real phone.',
+                      ),
+                    ),
                   ),
                 ],
               ),
