@@ -121,3 +121,54 @@ class SampleSettingsScreen extends StatelessWidget {
     );
   }
 }
+
+/// Same screen, other sample-data states. Register each state as its
+/// own entry so empty / loading / error / success are one tap apart.
+class SampleLoadingScreen extends StatelessWidget {
+  const SampleLoadingScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Mm Shop — ပင်မ')),
+        body: const Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('ဒေတာ ဖတ်နေသည်…'),
+          ]),
+        ),
+      );
+}
+
+class SampleErrorScreen extends StatelessWidget {
+  const SampleErrorScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Mm Shop — ပင်မ')),
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.cloud_off_outlined, size: 56),
+            const SizedBox(height: 12),
+            const Text('ဒေတာ ဖတ်လို့ မရပါ'),
+            const Text('အင်တာနက် ချိတ်ဆက်မှု စစ်ပါ'),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () {}, child: const Text('ထပ်ကြိုးစားရန်')),
+          ]),
+        ),
+      );
+}
+
+class SampleSuccessScreen extends StatelessWidget {
+  const SampleSuccessScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('အောင်မြင်ပါသည်')),
+        body: const Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.check_circle_outline, size: 64),
+            SizedBox(height: 12),
+            Text('ရောင်းချမှု သိမ်းဆည်းပြီးပါပြီ'),
+            Text('245,000 Ks'),
+          ]),
+        ),
+      );
+}
