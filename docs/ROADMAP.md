@@ -15,11 +15,14 @@ emulator replacement; final testing stays on a real phone.
   analyze clean, `flutter build web -t lib/main_preview.dart` ok,
   no production code changes.
 
-## Next
+- **M1b VS Code extension** — in `extension/` (plain JS, no build
+  step): Open Preview command starts the web server, screen list is
+  read from the manual registry, webview shows the phone frame,
+  saving a Dart file reloads + refreshes, `?screen=<name>` deep
+  links a screen. Not on the Marketplace yet; package with
+  `npx @vscode/vsce package`.
 
-- **M1b VS Code extension** — sidebar screen list, webview phone
-  frame, start/stop the web server, auto-refresh webview on save,
-  device/theme/text-scale controls in the sidebar.
+## Next
 - **M2** — screenshot export, multi-device grid, overflow highlight,
   sample-data states (empty / loading / error / full).
 - **Later, maybe** — screen auto-detect, Burmese/complex-script text
