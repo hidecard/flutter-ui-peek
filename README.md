@@ -106,15 +106,17 @@ The extension lives in [`extension/`](extension/): run
 **Flutter UI Peek: Open Preview** and it starts the web server,
 lists your registered screens, shows the phone frame beside your
 code, and refreshes the preview when you save a Dart file.
-Package it with `npx @vscode/vsce package` inside `extension/`
-(Marketplace publishing not done yet).
+Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ArkarYan.flutter-ui-peek)
+(`ArkarYan.flutter-ui-peek`), or package it yourself with
+`npx @vscode/vsce package` inside `extension/`.
 
 ## Roadmap
 
 - [x] M0: manual register + phone frame + device/theme/text-scale
 - [x] M1a: proven on a real app (Mm Cut)
 - [x] M1b: VS Code extension — screen list, webview frame,
-      auto-refresh on save (in `extension/`, not on Marketplace yet)
+      auto-refresh on save (in `extension/`, on the Marketplace as
+      `ArkarYan.flutter-ui-peek`)
 - [x] M2: screenshot PNG export, all-devices grid, overflow stripes
       (debug preview), sample-data states via registry entries
 - [ ] Later, maybe: screen auto-detect
