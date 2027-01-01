@@ -22,9 +22,15 @@ emulator replacement; final testing stays on a real phone.
   links a screen. Live on the Marketplace as `ArkarYan.flutter-ui-peek`
   (https://marketplace.visualstudio.com/items?itemName=ArkarYan.flutter-ui-peek).
 
+- **M2** — screenshot PNG export, all-devices grid, overflow stripes
+  explained in the UI (small phone + text scale 2.0x to hunt them),
+  sample-data states as registry entries (empty / loading / error /
+  success, Burmese demo screens). Extension also gained a
+  **Setup in This Project** command (generates preview files, never
+  overwrites) and a first-start elapsed-time status. Demo script:
+  [DEMO.md](DEMO.md).
+
 ## Next
-- **M2** — screenshot export, multi-device grid, overflow highlight,
-  sample-data states (empty / loading / error / full).
 - **Later, maybe** — screen auto-detect, Burmese/complex-script text
   checks, Pro features. Only if the free tool is actually used.
   No monetization decision yet.
