@@ -70,6 +70,9 @@ and previewed screens must compile for Flutter Web — see Limitations.
   layout breaks show up before your users find them.
 - **Phone frame** with real `MediaQuery` size, text scaler and
   brightness inside the frame.
+- **All-devices grid** — one screen in every device frame at once.
+- **Screenshot PNG** button — downloads the framed screen as PNG
+  (web preview). Overflow shows as yellow/black stripes.
 - Sample Burmese screens included, so complex-script text is part of
   the demo from day one.
 
@@ -97,13 +100,23 @@ Editor and Diagnostics screens with an in-memory sample library.
 `flutter analyze` was clean and `flutter build web
 -t lib/main_preview.dart` succeeded with no production code changes.
 
+## VS Code extension
+
+The extension lives in [`extension/`](extension/): run
+**Flutter UI Peek: Open Preview** and it starts the web server,
+lists your registered screens, shows the phone frame beside your
+code, and refreshes the preview when you save a Dart file.
+Package it with `npx @vscode/vsce package` inside `extension/`
+(Marketplace publishing not done yet).
+
 ## Roadmap
 
 - [x] M0: manual register + phone frame + device/theme/text-scale
 - [x] M1a: proven on a real app (Mm Cut)
-- [ ] M1b: VS Code extension — sidebar screen list, webview frame,
-      auto-refresh on save
-- [ ] M2: screenshot export, multi-device grid, overflow highlight
+- [x] M1b: VS Code extension — screen list, webview frame,
+      auto-refresh on save (in `extension/`, not on Marketplace yet)
+- [x] M2: screenshot PNG export, all-devices grid, overflow stripes
+      (debug preview), sample-data states via registry entries
 - [ ] Later, maybe: screen auto-detect
 
 See [docs/ROADMAP.md](docs/ROADMAP.md).
