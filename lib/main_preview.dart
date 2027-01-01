@@ -66,6 +66,8 @@ class _PreviewAppState extends State<PreviewApp> {
     orElse: () => FrameStyle.punchHole,
   );
   int _frameColor = 0;
+  double? _zoom; // null = fit panel
+  bool _showControls = true;
   final _shotKey = GlobalKey();
 
   Future<void> _screenshot() async {
@@ -94,12 +96,24 @@ class _PreviewAppState extends State<PreviewApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
       home: Scaffold(
-        appBar: AppBar(title: const Text('Flutter UI Peek — preview')),
+        appBar: AppBar(
+          title: const Text('Flutter UI Peek — preview'),
+          actions: [
+            IconButton(
+              tooltip: _showControls ? 'Hide controls' : 'Show controls',
+              icon: Icon(_showControls
+                  ? Icons.view_sidebar_outlined
+                  : Icons.phone_iphone_outlined),
+              onPressed: () =>
+                  setState(() => _showControls = !_showControls),
+            ),
+          ],
+        ),
         body: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 280,
+            if (_showControls) SizedBox(
+              width: 240,
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
@@ -164,6 +178,24 @@ class _PreviewAppState extends State<PreviewApp> {
                         ),
                     ],
                   ),
+                  Row(children: [
+                    const Text('Zoom'),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => setState(() => _zoom = null),
+                      child: const Text('Fit'),
+                    ),
+                  ]),
+                  Slider(
+                    value: _zoom ?? 0.7,
+                    min: 0.3,
+                    max: 1.2,
+                    divisions: 18,
+                    label: _zoom == null
+                        ? 'Fit'
+                        : '${(_zoom! * 100).round()}%',
+                    onChanged: (v) => setState(() => _zoom = v),
+                  ),
                   SwitchListTile(
                     value: _allDevices,
                     onChanged: (v) => setState(() => _allDevices = v),
@@ -190,10 +222,19 @@ class _PreviewAppState extends State<PreviewApp> {
                 ],
               ),
             ),
-            const VerticalDivider(width: 1),
+            if (_showControls) const VerticalDivider(width: 1),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+              child: LayoutBuilder(builder: (context, box) {
+                final fitW = (box.maxWidth - 32) / (device.size.width + 24);
+                final fitH = (box.maxHeight - 32) / (device.size.height + 24);
+                final zoom = _zoom ?? [fitW, fitH, 1.0].reduce((a, b) => a < b ? a : b);
+                Widget scaled(Widget w, Size sz) => SizedBox(
+                      width: (sz.width + 24) * zoom,
+                      height: (sz.height + 24) * zoom,
+                      child: FittedBox(fit: BoxFit.contain, child: w),
+                    );
+                return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
                 child: _allDevices
                     ? Wrap(
                         spacing: 24,
@@ -205,7 +246,7 @@ class _PreviewAppState extends State<PreviewApp> {
                               children: [
                                 Text(d.name),
                                 const SizedBox(height: 8),
-                                _PhoneFrame(
+                                scaled(_PhoneFrame(
                                   size: d.size,
                                   dark: _dark,
                                   textScale: _textScale,
@@ -213,13 +254,13 @@ class _PreviewAppState extends State<PreviewApp> {
                                   frameColor: frameColors[_frameColor].$2,
                                   child: Builder(
                                       builder: previewRegistry[_screen].builder),
-                                ),
+                                ), d.size),
                               ],
                             ),
                         ],
                       )
                     : Center(
-                        child: RepaintBoundary(
+                        child: scaled(RepaintBoundary(
                           key: _shotKey,
                           child: _PhoneFrame(
                             size: device.size,
@@ -230,9 +271,10 @@ class _PreviewAppState extends State<PreviewApp> {
                             child: Builder(
                                 builder: previewRegistry[_screen].builder),
                           ),
-                        ),
+                        ), device.size),
                       ),
-              ),
+                );
+              }),
             ),
           ],
         ),
