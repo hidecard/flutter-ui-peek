@@ -5,6 +5,8 @@ emulator**.
 
 Install: [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ArkarYan.flutter-ui-peek)
 
+![Flutter UI Peek previewing the real Mm Cut app](https://raw.githubusercontent.com/hidecard/flutter-ui-peek/main/docs/images/preview-mm-cut.png)
+
 ## Use
 
 1. Run **Flutter UI Peek: Setup in This Project** in your Flutter
