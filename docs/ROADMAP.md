@@ -19,8 +19,8 @@ emulator replacement; final testing stays on a real phone.
   step): Open Preview command starts the web server, screen list is
   read from the manual registry, webview shows the phone frame,
   saving a Dart file reloads + refreshes, `?screen=<name>` deep
-  links a screen. Not on the Marketplace yet; package with
-  `npx @vscode/vsce package`.
+  links a screen. Live on the Marketplace as `ArkarYan.flutter-ui-peek`
+  (https://marketplace.visualstudio.com/items?itemName=ArkarYan.flutter-ui-peek).
 
 ## Next
 - **M2** — screenshot export, multi-device grid, overflow highlight,
