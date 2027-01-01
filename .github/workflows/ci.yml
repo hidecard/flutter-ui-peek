@@ -14,6 +14,9 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: flutter analyze
+      # --no-fatal-infos: newer Flutter marks package:flutter/material.dart
+      # deprecated (info only); the code must stay compatible with older
+      # stable releases too, so infos must not fail CI.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web -t lib/main_preview.dart
