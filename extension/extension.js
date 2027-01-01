@@ -8,6 +8,7 @@ const vscode = require('vscode');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const TEMPLATES = require('./templates');
 
 let proc = null;
 let panel = null;
@@ -18,7 +19,9 @@ let output = null;
 function readScreens(root) {
   const file = path.join(root, 'lib', 'preview', 'preview_registry.dart');
   try {
-    const text = fs.readFileSync(file, 'utf8');
+    // Ignore commented-out entries.
+    const text = fs.readFileSync(file, 'utf8')
+      .split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
     const names = [];
     const re = /PreviewEntry\(\s*'([^']+)'/g;
     let m;
@@ -104,8 +107,8 @@ async function open() {
   const entrypoint = cfg.get('entrypoint') || 'lib/main_preview.dart';
   if (!fs.existsSync(path.join(root, entrypoint))) {
     vscode.window.showErrorMessage(
-      `Flutter UI Peek: ${entrypoint} not found. Copy lib/main_preview.dart and ` +
-      'lib/preview/preview_registry.dart from github.com/hidecard/flutter-ui-peek, ' +
+      `Flutter UI Peek: ${entrypoint} not found. Run ` +
+      '"Flutter UI Peek: Setup in This Project" to generate it, ' +
       'register your screens, then try again.');
     return;
   }
@@ -139,6 +142,13 @@ async function open() {
     ['run', '-d', 'web-server', '-t', entrypoint, '--web-port', String(port)],
     { cwd: root, shell: process.platform === 'win32' });
 
+  const startedAt = Date.now();
+  const tick = setInterval(() => {
+    if (baseUrl || !panel) { clearInterval(tick); return; }
+    const secs = Math.round((Date.now() - startedAt) / 1000);
+    panel.webview.postMessage({ type: 'status',
+      text: `Starting Flutter web server… ${secs}s (first start compiles Flutter Web and can take ~40s; later reloads are fast).` });
+  }, 1000);
   let buf = '';
   const onData = (data) => {
     const text = data.toString();
@@ -167,9 +177,50 @@ async function open() {
   });
 }
 
+/** Write preview files that do not exist yet. Never overwrites. */
+function setupFiles(root) {
+  const written = [];
+  const skipped = [];
+  for (const [rel, content] of Object.entries(TEMPLATES)) {
+    const dest = path.join(root, rel);
+    if (fs.existsSync(dest)) { skipped.push(rel); continue; }
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, content);
+    written.push(rel);
+  }
+  return { written, skipped };
+}
+
+async function setup() {
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || !folders.length) {
+    vscode.window.showErrorMessage('Flutter UI Peek: open a Flutter project folder first.');
+    return;
+  }
+  const root = folders[0].uri.fsPath;
+  if (!fs.existsSync(path.join(root, 'pubspec.yaml'))) {
+    vscode.window.showErrorMessage('Flutter UI Peek: no pubspec.yaml here — open your Flutter project root.');
+    return;
+  }
+  const { written, skipped } = setupFiles(root);
+  const noWeb = !fs.existsSync(path.join(root, 'web'));
+  const msg =
+    (written.length ? `Created ${written.join(', ')}. ` : 'Nothing created. ') +
+    (skipped.length ? `Kept existing ${skipped.join(', ')}. ` : '') +
+    'Register your screens in lib/preview/preview_registry.dart, then run "Flutter UI Peek: Open Preview".' +
+    (noWeb ? ' This project has no web/ folder yet: run flutter create --platforms=web .' : '');
+  vscode.window.showInformationMessage(msg);
+  const reg = path.join(root, 'lib', 'preview', 'preview_registry.dart');
+  if (fs.existsSync(reg)) {
+    const doc = await vscode.workspace.openTextDocument(reg);
+    await vscode.window.showTextDocument(doc);
+  }
+}
+
 function activate(context) {
   context.subscriptions.push(
     vscode.commands.registerCommand('flutterUiPeek.open', open),
+    vscode.commands.registerCommand('flutterUiPeek.setup', setup),
     vscode.commands.registerCommand('flutterUiPeek.stop', () => {
       stop();
       if (panel) panel.webview.postMessage({ type: 'status', text: 'Preview server stopped.' });
@@ -188,4 +239,4 @@ function activate(context) {
 
 function deactivate() { stop(); }
 
-module.exports = { activate, deactivate, readScreens };
+module.exports = { activate, deactivate, readScreens, setupFiles };
