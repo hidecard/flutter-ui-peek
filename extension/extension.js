@@ -32,56 +32,33 @@ function readScreens(root) {
   }
 }
 
-function html(screens) {
-  const items = screens
-    .map((s) => `<button class="screen" data-name="${s.replace(/"/g, '&quot;')}">${s}</button>`)
-    .join('');
+function html() {
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>
 body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);
-margin:0;display:flex;height:100vh}
-#side{width:200px;padding:12px;border-right:1px solid var(--vscode-panel-border);
-overflow:auto;flex:none}
-#side h3{margin:0 0 8px;font-size:13px}
-.screen{display:block;width:100%;text-align:left;margin:4px 0;padding:6px 8px;
-background:var(--vscode-button-secondaryBackground);
-color:var(--vscode-button-secondaryForeground);border:0;border-radius:4px;cursor:pointer}
-.screen:hover{background:var(--vscode-button-secondaryHoverBackground)}
-#main{flex:1;display:flex;flex-direction:column}
-#bar{padding:8px 12px;border-bottom:1px solid var(--vscode-panel-border);
+margin:0;display:flex;flex-direction:column;height:100vh}
+#bar{padding:6px 12px;border-bottom:1px solid var(--vscode-panel-border);
 display:flex;gap:8px;align-items:center}
 #status{opacity:.8;font-size:12px}
 iframe{flex:1;border:0;width:100%}
 button.action{padding:4px 10px;border:0;border-radius:4px;cursor:pointer;
 background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
-.note{font-size:11px;opacity:.75;margin-top:12px;line-height:1.5}
 </style></head><body>
-<div id="side"><h3>Screens (manual register)</h3><div id="screens">${items || '<p>No screens found in lib/preview/preview_registry.dart</p>'}</div>
-<p class="note">Preview only — not an emulator. Native plugins need mocks.
-Final test on a real phone. Saving a Dart file refreshes the preview.</p></div>
-<div id="main"><div id="bar"><button class="action" id="refresh">Refresh</button>
-<span id="status">Starting Flutter web server… first start can take a while.</span></div>
-<iframe id="frame"></iframe></div>
+<div id="bar"><button class="action" id="refresh">Refresh</button>
+<span id="status">Starting… first start can take ~40s.</span></div>
+<iframe id="frame"></iframe>
 <script>
 const vscode = acquireVsCodeApi();
-let current = '';
-function load(name){
-  current = name || current;
-  vscode.postMessage({type:'load', screen: current});
-}
-document.querySelectorAll('.screen').forEach(b =>
-  b.addEventListener('click', () => load(b.dataset.name)));
-document.getElementById('refresh').addEventListener('click', () => load());
+function load(){ vscode.postMessage({type:'load'}); }
+document.getElementById('refresh').addEventListener('click', load);
 window.addEventListener('message', e => {
   const msg = e.data;
   if (msg.type === 'url') {
     document.getElementById('frame').src = msg.url;
-    document.getElementById('status').textContent = msg.url;
+    document.getElementById('status').textContent = 'Preview only — save a Dart file to refresh. Final test on a real phone.';
   }
   if (msg.type === 'refresh') load();
-  if (msg.type === 'status') {
-    document.getElementById('status').textContent = msg.text;
-  }
+  if (msg.type === 'status') document.getElementById('status').textContent = msg.text;
 });
 </script></body></html>`;
 }
@@ -105,12 +82,25 @@ async function open() {
   const root = folders[0].uri.fsPath;
   const cfg = vscode.workspace.getConfiguration('flutterUiPeek');
   const entrypoint = cfg.get('entrypoint') || 'lib/main_preview.dart';
-  if (!fs.existsSync(path.join(root, entrypoint))) {
-    vscode.window.showErrorMessage(
-      `Flutter UI Peek: ${entrypoint} not found. Run ` +
-      '"Flutter UI Peek: Setup in This Project" to generate it, ' +
-      'register your screens, then try again.');
+  // One command does everything: generate preview files if missing
+  // (never overwrites), register App (main.dart), create web/ if absent.
+  if (!fs.existsSync(path.join(root, 'pubspec.yaml'))) {
+    vscode.window.showErrorMessage('Flutter UI Peek: no pubspec.yaml here — open your Flutter project root.');
     return;
+  }
+  if (!fs.existsSync(path.join(root, entrypoint))) {
+    const { written } = setupFiles(root);
+    vscode.window.showInformationMessage(
+      `Flutter UI Peek: created ${written.join(', ')}. Your app (main.dart) is registered first.`);
+  }
+  const flutterBin = cfg.get('flutterPath') || 'flutter';
+  if (!fs.existsSync(path.join(root, 'web'))) {
+    vscode.window.showInformationMessage('Flutter UI Peek: creating web/ folder…');
+    await new Promise((resolve) => {
+      const c = spawn(flutterBin, ['create', '--platforms=web', '.'],
+        { cwd: root, shell: process.platform === 'win32' });
+      c.on('exit', resolve); c.on('error', resolve);
+    });
   }
 
   if (!panel) {
@@ -120,12 +110,11 @@ async function open() {
     panel.onDidDispose(() => { panel = null; stop(); });
     panel.webview.onDidReceiveMessage((msg) => {
       if (msg.type === 'load' && baseUrl && panel) {
-        const q = msg.screen ? `?screen=${encodeURIComponent(msg.screen)}` : '';
-        panel.webview.postMessage({ type: 'url', url: `${baseUrl}/${q}` });
+        panel.webview.postMessage({ type: 'url', url: `${baseUrl}/` });
       }
     });
   }
-  panel.webview.html = html(readScreens(root));
+  panel.webview.html = html();
   panel.reveal(vscode.ViewColumn.Beside);
 
   if (proc && baseUrl) {

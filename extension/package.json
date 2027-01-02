@@ -2,7 +2,7 @@
   "name": "flutter-ui-peek",
   "displayName": "Flutter UI Peek",
   "description": "Preview Flutter screens in a phone frame inside VS Code, without an emulator. Manual screen register, Flutter Web, auto-refresh on save.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "ArkarYan",
   "license": "MIT",
   "icon": "icon.png",
