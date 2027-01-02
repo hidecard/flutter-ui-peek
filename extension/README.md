@@ -44,3 +44,5 @@ code --install-extension flutter-ui-peek-0.2.0.vsix
 ```
 
 MIT license.
+
+**Full usage guide:** [English](https://github.com/hidecard/flutter-ui-peek/blob/main/docs/USAGE.md) · [မြန်မာ](https://github.com/hidecard/flutter-ui-peek/blob/main/docs/USAGE_MM.md)
