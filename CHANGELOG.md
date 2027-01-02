@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2027-01-02
+
+- **One command**: **Open Preview** now does everything — generates
+  preview files if missing (never overwrites), registers
+  App (main.dart), creates `web/` if absent, then opens the preview.
+  Setup command still exists but is no longer required.
+- Simpler panel: duplicate screen sidebar removed; controls live
+  in the preview only.
+
 ## 0.4.0 — 2027-01-01
 
 - **Fit zoom by default**: the phone frame auto-scales to the panel
