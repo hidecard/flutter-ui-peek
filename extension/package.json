@@ -2,7 +2,7 @@
   "name": "flutter-ui-peek",
   "displayName": "Flutter UI Peek",
   "description": "Preview Flutter screens in a phone frame inside VS Code, without an emulator. Manual screen register, Flutter Web, auto-refresh on save.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "ArkarYan",
   "license": "MIT",
   "icon": "icon.png",
@@ -35,8 +35,8 @@
   ],
   "activationEvents": [
     "onCommand:flutterUiPeek.open",
-    "workspaceContains:lib/main_preview.dart",
-    "onCommand:flutterUiPeek.setup"
+    "onCommand:flutterUiPeek.setup",
+    "workspaceContains:pubspec.yaml"
   ],
   "main": "./extension.js",
   "contributes": {
@@ -70,6 +70,11 @@
           "default": 0,
           "description": "Web-server port. 0 lets Flutter pick a free port.",
           "type": "number"
+        },
+        "flutterUiPeek.autoOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the preview automatically when a Flutter project folder opens (Live Server style)."
         }
       },
       "title": "Flutter UI Peek"

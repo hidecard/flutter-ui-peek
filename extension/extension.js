@@ -228,6 +228,15 @@ async function setup() {
 }
 
 function activate(context) {
+  // Live Server style: one-click status bar button.
+  const bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+  bar.text = '$(phone) Peek';
+  bar.tooltip = 'Flutter UI Peek: Open Preview';
+  bar.command = 'flutterUiPeek.open';
+  bar.show();
+  context.subscriptions.push(bar);
+  const cfg = vscode.workspace.getConfiguration('flutterUiPeek');
+  if (cfg.get('autoOpen')) open();
   context.subscriptions.push(
     vscode.commands.registerCommand('flutterUiPeek.open', open),
     vscode.commands.registerCommand('flutterUiPeek.setup', setup),
