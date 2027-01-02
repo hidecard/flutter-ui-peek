@@ -137,3 +137,5 @@ See [docs/ROADMAP.md](docs/ROADMAP.md).
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+**Full usage guide:** [English](docs/USAGE.md) · [မြန်မာ](docs/USAGE_MM.md)
