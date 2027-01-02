@@ -25,7 +25,7 @@ flutter create --platforms=web .
 ## 2. First run (2 minutes)
 
 1. Open your Flutter project folder in VS Code.
-2. `Ctrl+Shift+P` → **Flutter UI Peek: Setup in This Project**.
+2. `Ctrl+Shift+P` → **Flutter UI Peek: Open Preview** — one command: it generates the preview files if missing, registers App (main.dart), creates `web/` if absent, and opens the preview. (Setup command still exists if you want files only.)
    It creates 5 files and **never overwrites** existing ones:
 
    ```
