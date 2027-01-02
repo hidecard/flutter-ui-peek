@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 2027-01-02
+
+- **Every page, no setup**: Open Preview auto-detects all
+  `*Screen` / `*Page` widgets in `lib/` (no required constructor
+  args) and lists them beside App (main.dart). Registry is
+  re-generated each open; remove the GENERATED line to keep edits.
+  Pages needing required data are skipped — register those by hand
+  with sample data.
+
 ## 0.6.0 — 2027-01-02
 
 - **Live Server style**: status bar **Peek** button (one click),
