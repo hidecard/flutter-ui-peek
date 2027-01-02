@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2027-01-02
+
+- **Live Server style**: status bar **Peek** button (one click),
+  optional `flutterUiPeek.autoOpen` to open the preview when a
+  Flutter project folder opens. Save a Dart file and the preview
+  reloads automatically, like Live Server.
+
 ## 0.5.0 — 2027-01-02
 
 - **One command**: **Open Preview** now does everything — generates
