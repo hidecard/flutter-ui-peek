@@ -3,7 +3,7 @@
 Preview your Flutter screens in a phone frame **without an emulator** —
 for daily UI work in VS Code or the browser.
 
-Register screens by hand with sample data, then pick a screen, device
+Zero-setup auto-detect finds your screens (v0.7) — or register them by hand with sample data — then pick a screen, device
 size, light/dark theme and text scale, and see it render instantly
 through Flutter Web. No emulator boot, no Android Studio, no phone
 cable for every layout tweak.
@@ -72,8 +72,8 @@ and previewed screens must compile for Flutter Web — see Limitations.
 
 ## What you get
 
-- **Manual screen register** — you list screens with sample data.
-  No auto-detect magic, nothing hidden.
+- **Zero-setup auto-detect (v0.7)** — screens are detected for you; manual register with sample data still works.
+  Nothing hidden.
 - **Device sizes** — small phone, Redmi Note 13 Pro, Pixel, tablet.
 - **Light / dark** toggle and **text scale** 0.8x–2.0x, so large-font
   layout breaks show up before your users find them.
@@ -130,7 +130,7 @@ Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/i
       `ArkarYan.flutter-ui-peek`)
 - [x] M2: screenshot PNG export, all-devices grid, overflow stripes
       (debug preview), sample-data states via registry entries
-- [ ] Later, maybe: screen auto-detect
+- [x] v0.7: zero-setup screen auto-detect
 
 See [docs/ROADMAP.md](docs/ROADMAP.md).
 
